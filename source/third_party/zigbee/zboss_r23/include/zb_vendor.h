@@ -58,6 +58,11 @@
 
 #include "zb_vendor_lpf3_macsplit.h"
 
+#elif defined(ZB_NCP_SOC_VENDOR)
+
+#include "zb_vendor_lpf3_ncp.h"
+
+
 #endif 
 
 #endif /* ZB_VENDOR_H */

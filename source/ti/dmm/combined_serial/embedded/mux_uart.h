@@ -114,7 +114,7 @@ extern "C" {
  * Larger values reduce callback frequency at the cost of slightly higher
  * per-callback time spent in ISR context (see the ISR-safety note above).
  */
-#define MUX_UART_RX_CHUNK       (64U)
+#define MUX_UART_RX_CHUNK       (256U)
 
 /*---------------------------------------------------------------------------
  * Types

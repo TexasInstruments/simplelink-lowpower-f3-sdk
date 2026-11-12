@@ -99,6 +99,11 @@
 #include <ti_dmm_application_policy.h>
 #include <dmm_priority_ble_zigbee_zed.h>
 
+#ifdef USE_DMM_DUAL_PAN
+#include <dual_pan_stub_dmm.h>
+#include "ieee_mac_generic.h"
+#endif /* USE_DMM_DUAL_PAN */
+
 // Buttons controlled via BLE application
 #undef ZB_USE_BUTTONS
 /*******************************************************************************
@@ -230,6 +235,11 @@ int main(void)
   user0Cfg.appServiceInfo->timerMaxMillisecond  = ICall_getMaxMSecs();
 
   DMMSch_registerClient(&ZRCL_client, DMMPolicy_StackRole_ZigbeeEndDevice, DMMPolicy_Id_Zigbee);
+
+#ifdef USE_DMM_DUAL_PAN
+  DMMSch_setDualPANModeOn(DMMPolicy_StackRole_ZigbeeEndDevice, 0);
+  IEEE_Mac_Generic_init();
+#endif /* USE_DMM_DUAL_PAN */
 
   /* Initialize BLE application task */
   appMain();

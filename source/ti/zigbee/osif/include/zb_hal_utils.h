@@ -52,7 +52,11 @@ extern void zgpd_wait_for_event(void);
 extern void zb_ti_f3_abort(void);
 extern void zb_ti_f3_enable_all_inter(void);
 extern void zb_ti_f3_disable_all_inter(void);
-#if defined(ZB_MULTI_TEST) || defined(ZB_MAC_TESTING_MODE)
+
+#if defined(ZB_NCP_SOC_VENDOR)
+extern void zb_ncp_fw_main(void);
+extern void zb_ti_f3_main(void);
+#elif defined(ZB_MULTI_TEST) || defined(ZB_MAC_TESTING_MODE)
 extern zb_bool_t zb_ti_f3_main(void);
 #else
 extern void zb_ti_f3_main(void);
@@ -65,7 +69,11 @@ extern void zb_memset(void *str, unsigned int c, unsigned int len);
 extern void zb_memmove(void *dst, const void *src, size_t len);
 
 
-#if defined(ZB_MULTI_TEST) || defined(ZB_MAC_TESTING_MODE)
+#if defined(ZB_NCP_SOC_VENDOR)
+#define MAIN()          void zb_ncp_fw_main(void)   /* NCP firmware in the library */
+#define NCP_APP_MAIN()  void zb_ti_f3_main(void)    /* application entry, run by ti_f3_main.c */
+#define MAIN_RETURN(v)  return
+#elif defined(ZB_MULTI_TEST) || defined(ZB_MAC_TESTING_MODE)
 #define MAIN() zb_bool_t zb_ti_f3_main(void)
 #define MAIN_RETURN(v) return ((zb_bool_t)v)
 #else

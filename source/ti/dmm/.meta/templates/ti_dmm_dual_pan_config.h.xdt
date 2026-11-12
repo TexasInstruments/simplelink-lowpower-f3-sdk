@@ -1,0 +1,100 @@
+%%{
+/*
+ * Copyright (c) 2025 Texas Instruments Incorporated - http://www.ti.com
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * *  Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * *  Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * *  Neither the name of Texas Instruments Incorporated nor the names of
+ *    its contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+ * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+ * OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+ * OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
+ * EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ */
+/*
+ *  ======== ti_dmm_dual_pan_config.h.xdt ========
+ *  SysConfig template — generates ti_dmm_dual_pan_config.h
+ */
+
+"use strict";
+
+const module = system.modules["/ti/dmm/dmm"].$static;
+const Common = system.getScript("/ti/common/lprf_common.js");
+
+/* Collect the IEEE 802.15.4 stack roles in definition order */
+const ieeeRoles = ["zigbeeEndDevice", "zigbeeRouter", "zigbeeCoordinator",
+                   "threadFTD", "threadMTD", "ti154Sensor", "ti154Collector"];
+
+const configuredRoles = (module.stackRoles || []);
+const dpRoles = configuredRoles.filter(r => ieeeRoles.includes(r));
+
+/* Role 1 = first IEEE role encountered, Role 2 = second */
+const role1 = dpRoles[0] || "";
+const role2 = dpRoles[1] || "";
+
+const role1Time = module.dualPanRole1DeviantChannelTime;
+const role2Time = module.dualPanRole2DeviantChannelTime;
+%%}
+/*
+ *  ======== ti_dmm_dual_pan_config.h ========
+ *  Configured Dual PAN DMM extension settings
+ *
+ *  DO NOT EDIT - This file is generated for the `Common.getDeviceOrLaunchPadName(false)`
+ *  by the SysConfig tool.
+ */
+
+#ifndef ti_dmm_dual_pan_config__H_
+#define ti_dmm_dual_pan_config__H_
+
+% if(module.enableDualPAN) {
+/* ---- Dual PAN enabled --------------------------------------------------- */
+
+/**
+ * @brief Enable the Dual PAN DMM extension.
+ *
+ * Including this define causes dual_pan_dmm_override.c to be linked instead
+ * of the weak no-op stubs in dual_pan_dmm_stub.c.
+ */
+#define USE_DMM_DUAL_PAN
+
+/**
+ * @brief Minimum deviant-channel dwell time for Stack Role 1 (`role1`), in µs.
+ *
+ * The stack may dwell on the deviant channel for at least this many
+ * microseconds before the primary DPRx is restored.  0 = no minimum.
+ * Passed to DMMSch_setDualPANModeOn() as the minDeviantChannelTime argument.
+ */
+#define DMM_DUAL_PAN_DEVIANT_TIME_ROLE1   `role1Time`U
+
+/**
+ * @brief Minimum deviant-channel dwell time for Stack Role 2 (`role2`), in µs.
+ */
+#define DMM_DUAL_PAN_DEVIANT_TIME_ROLE2   `role2Time`U
+
+% } else {
+/* ---- Dual PAN disabled -------------------------------------------------- */
+/* Dual PAN mode is not enabled in this SysConfig configuration.             */
+/* To enable it, check "Enable Dual PAN Mode" in the DMM module.             */
+
+% }
+#endif /* ti_dmm_dual_pan_config__H_ */

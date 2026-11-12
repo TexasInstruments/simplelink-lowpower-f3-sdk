@@ -51,6 +51,7 @@ const deviceTypeOptions = [
     {name: "zed", displayName: "ZigBee End Device"},
     {name: "gpd", displayName: "Green Power Device"},
     {name: "mac", displayName: "MAC Only Device"},
+    {name: "ncp", displayName: "Zigbee NCP"},
 ];
 const defaultDeviceType = 'zc';
 const defaultDeviceTypeIsMAC = (defaultDeviceType === 'mac');

@@ -321,7 +321,7 @@ void zdo_diagnostics_inc(zdo_diagnostics_counter_id_t counter_id)
 
 #ifdef ZB_CERTIFICATION_HACKS
 /* Called from mac_cr_coordinator.c:zb_handle_beacon_req(..) */
-void zb_nwk_update_beacon_payload(zb_uint8_t param)
+void zb_nwk_update_beacon_payload_with_no_cb(zb_uint8_t param)
 {
   zb_buf_free(param);
 }

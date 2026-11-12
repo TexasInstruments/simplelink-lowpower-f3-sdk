@@ -100,8 +100,10 @@ extern uint8_t zb_mac_default_tx_power;
 #define ZB_HW_HMAC_SHA_256
 #endif //DeviceFamily_CC27XXX10
 
-#if defined ZB_USE_SLEEP && defined NCP_MODE
+#if defined ZB_USE_SLEEP && defined NCP_MODE && defined ZB_NCP_TRANSPORT_TYPE_SPI
 #define ZB_OSIF_NCP_TRANSPORT_PREPARE_TO_SLEEP() zb_osif_spi_prepare_to_sleep()
+#elif defined ZB_USE_SLEEP && defined NCP_MODE && defined ZB_NCP_TRANSPORT_TYPE_SERIAL
+#define ZB_OSIF_NCP_TRANSPORT_PREPARE_TO_SLEEP() /* no-op for serial transport */
 #endif
 
 /* Do not reboot at oom: assert actually does not reboot there */
@@ -125,6 +127,7 @@ extern uint8_t zb_mac_default_tx_power;
 #define ZB_MAC_RX_QUEUE_CAP (5U)
 
 #define ZB_MAC_SYNC_RSSI
+
 
 #define ZB_USE_BUTTONS
 #define ZB_N_LEDS 2U

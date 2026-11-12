@@ -450,6 +450,10 @@ typedef enum zb_zcl_device_callback_id_e
   /** Inform user about attribute value modification */
   ZB_ZCL_SET_ATTR_VALUE_CB_ID = 0,
 /** @cond DOXYGEN_INTERNAL_DOC */
+  /** Inform user about received attribute value */
+  ZB_ZCL_READ_ATTR_RESP_CB_ID,
+  /** Inform user about sent attribute value */
+  ZB_ZCL_WRITE_ATTR_RESP_CB_ID,
   /** Inform user about received attribute report */
   ZB_ZCL_REPORT_ATTR_CB_ID,
   /** Inform user that report was not received during defined time interval */
@@ -1863,6 +1867,18 @@ typedef enum zb_zcl_device_callback_id_e
    */
   ZB_ZCL_DIRECT_CONFIGURATION_CONFIGURE_INTERFACE_CB_ID,
   /** @endcond */ /* DOXYGEN_DIRECT_FEATURE */
+  /** @b Server. Inform user about device can clear cluster attributes during leave command.
+   *
+   * User's application callback is initialized by RET_ERROR status of device
+   * callback parameters.
+   *
+   * One of the following statuses must be returned:
+   * @return RET_OK - successfully handle command. It is mean that the user callback derived
+   *                  clusters attributes value after leave.
+   * @return RET_ERROR - command is handled with errors. In this case application sets clusters
+   *                  attributes by calls ZCL_CTX().set_default_attr_cb() if last exist.
+   */
+  ZB_ZCL_CLEAR_AFTER_LEAVE_CB_ID,
 } zb_zcl_device_callback_id_t;
 
 /** @cond internals_doc */

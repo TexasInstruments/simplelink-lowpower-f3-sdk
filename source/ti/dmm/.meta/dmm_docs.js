@@ -299,6 +299,46 @@ const genLibs = {
     description: "Set this option to false in order to disable genLibs usage"
 };
 
+const dualPAN = {
+    description: "Enable Dual PAN (DP) mode for simultaneous IEEE 802.15.4 PAN operation",
+    longDescription: `
+When enabled, the DMM scheduler activates the Dual PAN extension
+(**USE\\_DMM\\_DUAL\\_PAN**), allowing two IEEE 802.15.4 stacks (e.g., Zigbee +
+Thread) to share a single combined RCL IEEE Rx/Tx command (DPRx).
+
+Requires at least two IEEE 802.15.4 stack roles to be configured and is
+supported only on CC27xx devices.
+
+The generated **ti\\_dmm\\_dual\\_pan\\_config.h** header emits the
+\`USE_DMM_DUAL_PAN\` define and the per-role minimum deviant-channel dwell
+times consumed by \`DMMSch_setDualPANModeOn()\`.
+`
+};
+
+const dualPanRole1DeviantChannelTime = {
+    description: "Minimum deviant-channel dwell time for Stack Role 1 (µs)",
+    longDescription: `
+The minimum time in microseconds that Stack Role 1 may dwell on a deviant
+(non-primary) channel before the primary DPRx is restored.
+
+Set to 0 to apply no minimum (Stack Role 1 reverts to the primary channel
+immediately after each deviant-channel slot).  Passed directly to
+\`DMMSch_setDualPANModeOn(role, minDeviantChannelTime)\`.
+`
+};
+
+const dualPanRole2DeviantChannelTime = {
+    description: "Minimum deviant-channel dwell time for Stack Role 2 (µs)",
+    longDescription: `
+The minimum time in microseconds that Stack Role 2 may dwell on a deviant
+(non-primary) channel before the primary DPRx is restored.
+
+Set to 0 to apply no minimum (Stack Role 2 reverts to the primary channel
+immediately after each deviant-channel slot).  Passed directly to
+\`DMMSch_setDualPANModeOn(role, minDeviantChannelTime)\`.
+`
+};
+
 /*
  *  ======== exports ========
  *  Export documentation
@@ -327,4 +367,7 @@ exports = {
     isDefineSpecific: isDefineSpecific,
     buildDefine: buildDefine,
     genLibs: genLibs,
+    dualPAN: dualPAN,
+    dualPanRole1DeviantChannelTime: dualPanRole1DeviantChannelTime,
+    dualPanRole2DeviantChannelTime: dualPanRole2DeviantChannelTime,
 };

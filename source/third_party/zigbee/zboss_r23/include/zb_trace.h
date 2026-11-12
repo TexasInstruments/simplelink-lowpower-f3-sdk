@@ -54,6 +54,7 @@
  *      The mode may be selected only before calling TRACE_INIT() function otherwise the selection call will be ignored
  *
  *    - ZB_BINARY_TRACE in order to have only BINARY mode
+ *      decoded with win_com_dump/lin_com_dump utility
  *
  *    - ZB_TRAFFIC_DUMP_ON in order to have ZB communication traffic be dumped
  *      It is dumped into the same trace file in case BINARY mode is used,
@@ -83,6 +84,8 @@
  *      but be issued with a delay along with next trace message once this next trace
  *      message is generated outside of critical section
  *
+ *   Decoded with win_com_dump/lin_com_dump utility
+ * 
  * @{
  */
 /** @endcond */ /* DSR_TRACE */

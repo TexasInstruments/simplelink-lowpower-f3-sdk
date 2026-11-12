@@ -96,6 +96,7 @@ const moduleStatic = {
                 {name: "zed", displayName: "ZigBee End Device"},
                 {name: "mac", displayName: "Zigbee MAC Only Device"},
                 {name: "gpd", displayName: "Green Power Device"},
+                {name: "ncp", displayName: "Zigbee NCP"},
             ]
         },
         {
@@ -177,6 +178,25 @@ function validate(inst, validation)
             validation.logError(
                 "ZC and ZED roles cannot be enabled simultaneously",
                 inst, "deviceType"
+            );
+        }
+    }
+
+    if(inst.deviceType.includes("ncp") && inst.deviceType.length > 1)
+    {
+        validation.logError(
+            "NCP role cannot be enabled with any other roles",
+            inst, "deviceType"
+        );
+    }
+
+    if(inst.deviceType.includes("ncp"))
+    {
+        if (inst.zigbeeRevision !== "r23")
+        {
+            validation.logError(
+                "Only Zigbee Revision R23 is supported for the NCP role",
+                inst, "zigbeeRevision"
             );
         }
     }
@@ -392,6 +412,7 @@ function moduleInstances(inst)
         "CC2340R2": 0x00040000,
         "CC2340R5": 0x00080000,
         "CC2745R7": 0x000C0000 - hsm_fw_size,
+        "CC2755R7": 0x000D8000 - hsm_fw_size,
         "CC2755R10": 0x00100000 - hsm_fw_size,
         "CC2745R10": 0x00100000 - hsm_fw_size,
         "CC2755P10": 0x00100000 - hsm_fw_size,
@@ -502,6 +523,12 @@ function onDeviceTypeChange(inst, ui)
         ui.preInstalledNwkEnabled.hidden = false;
         ui.macInterface.hidden = true;
         ui.enableMACSecurity.hidden = true;
+    }
+    else if(inst.deviceType.includes("ncp"))
+    {
+        ui.zgpDirectEnabled.hidden = false;
+        ui.preInstalledNwkEnabled.hidden = false;
+        ui.macInterface.hidden = true;
     }
     else
     {
@@ -632,6 +659,10 @@ function getLibs(inst)
                 lib_names.push("zb_macsplit_soc");
             }
         }
+        else if(inst.$static.deviceType.includes("ncp"))
+        {
+            lib_names.push("zb_ncp_soc", "zb_ti_platform_zc_zr" + log_suffix);        
+        }
         else
         {
             lib_names.push("zb_core_gpd");
@@ -728,6 +759,10 @@ function getOpts(inst) {
             result.push("-DZB_MAC_SECURITY");
         }
     }
+    else if(inst.$static.deviceType.includes("ncp"))
+    {
+        result.push("-DZB_NCP_SOC_VENDOR");
+    }
     else
     {
         result.push("-DZB_ZGPD_ROLE");
@@ -753,7 +788,7 @@ function getOpts(inst) {
 function getLinkerDefs() {
     var linkDef = []
     if ("CC2755P105RHA" ==  system.deviceData.deviceId || "CC2755P207RHA" == system.deviceData.deviceId ||
-        "CC2755R105YCJ" ==  system.deviceData.deviceId || "CC2755R105RHA" == system.deviceData.deviceId)
+        "CC2755R105YCJ" ==  system.deviceData.deviceId || "CC2755R105RHA" == system.deviceData.deviceId || "CC2755R74YCJ" == system.deviceData.deviceId)
     {
         linkDef.push({ name: "HSM_FW_SIZE", value: hsm_fw_size })
     }

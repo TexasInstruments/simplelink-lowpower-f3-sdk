@@ -38,10 +38,8 @@ find_package("DriverlibCC23X0R5" REQUIRED)
 find_package("DriverlibCC23X1R10" REQUIRED)
 find_package("DriverlibCC27XXX10" REQUIRED)
 find_package("DriverlibCC27XXX20" REQUIRED)
-find_package("DriverlibCC283X" REQUIRED)
 
 include("${CMAKE_CURRENT_LIST_DIR}/DriversLPF3M0PTargets.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/DriversLPF3M33FTargets.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/DriversLPF3M3Targets.cmake")
 
 check_required_components(DriversLPF3)

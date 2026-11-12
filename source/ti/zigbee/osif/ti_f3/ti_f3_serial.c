@@ -57,7 +57,9 @@ zb_serial_ctx_t zb_serial_ctx;
 static UART2_Handle gs_uart;
 static uint8_t gs_read_buffer;
 static volatile zb_bool_t gs_uart_inited = ZB_FALSE;
+#ifndef SYNC_WRITE
 static void uart_write_callback(UART2_Handle handle, void *ptr, size_t size, void *userArg, int_fast16_t status);
+#endif
 
 static void uart_read_callback(UART2_Handle handle, void *ptr, size_t size, void *userArg, int_fast16_t status)
 {
@@ -164,6 +166,7 @@ void zb_osif_serial_transport_init(void)
 }
 #endif /* #ifdef ZB_MACSPLIT_TRANSPORT_SERIAL */
 
+#ifndef SYNC_WRITE
 static zb_uint32_t uart_take_next_portion(zb_uint8_t **into)
 {
   zb_uint_t size;
@@ -188,6 +191,7 @@ static void uart_write_callback(UART2_Handle handle, void *ptr, size_t size, voi
     UART2_write(gs_uart, p, size, NULL);
   }
 }
+#endif /* !SYNC_WRITE */
 
 #ifdef ZB_MACSPLIT_TRANSPORT_SERIAL
 void zb_osif_serial_transport_put_bytes(zb_uint8_t *buf, zb_short_t len)

@@ -297,8 +297,55 @@ const dmmConfig = [
         description: "Enable SILK Logging for DMM Policy Manager and Scheduler",
         default: false,
         hidden: true
+    },
+    {
+        name: "dualPAN",
+        displayName: "Dual PAN",
+        description: docs.dualPAN.description,
+        longDescription: docs.dualPAN.longDescription,
+        collapsed: false,
+        config: [
+            {
+                name: "enableDualPAN",
+                displayName: "Enable Dual PAN Mode",
+                description: docs.dualPAN.description,
+                longDescription: docs.dualPAN.longDescription,
+                default: false,
+                onChange: onDualPANChange
+            },
+            {
+                name: "dualPanRole1DeviantChannelTime",
+                displayName: "Stack Role 1 Min Deviant-Channel Time (µs)",
+                description: docs.dualPanRole1DeviantChannelTime.description,
+                longDescription: docs.dualPanRole1DeviantChannelTime.longDescription,
+                default: 500,
+                hidden: true
+            },
+            {
+                name: "dualPanRole2DeviantChannelTime",
+                displayName: "Stack Role 2 Min Deviant-Channel Time (µs)",
+                description: docs.dualPanRole2DeviantChannelTime.description,
+                longDescription: docs.dualPanRole2DeviantChannelTime.longDescription,
+                default: 500,
+                hidden: true
+            }
+        ]
     }
 ];
+
+/**
+ *  ======== onDualPANChange ========
+ *  Show/hide deviant-channel time fields when Dual PAN is toggled.
+ *
+ *  @param inst - Module instance
+ *  @param ui   - The User Interface object
+ */
+function onDualPANChange(inst, ui)
+{
+    const hidden = !inst.enableDualPAN;
+    ui.dualPanRole1DeviantChannelTime.hidden = hidden;
+    ui.dualPanRole2DeviantChannelTime.hidden = hidden;
+}
 
 /**
  *  ======== onLockStackRolesChange ========
@@ -419,6 +466,46 @@ function validate(inst, validation)
     {
         validation.logError("Number of Stack Roles must less than 4", inst,
             "stackRoles");
+    }
+
+    // Dual PAN validation
+    if(inst.enableDualPAN)
+    {
+        const ieeeRoles = ["zigbeeEndDevice", "zigbeeRouter", "zigbeeCoordinator",
+                           "threadFTD", "threadMTD", "ti154Sensor", "ti154Collector"];
+        const ieee154Count = (inst.stackRoles || []).filter(r => ieeeRoles.includes(r)).length;
+
+        if(ieee154Count < 2)
+        {
+            validation.logError(
+                "Dual PAN requires at least two IEEE 802.15.4 stack roles "
+                + "(e.g., Zigbee + Thread).",
+                inst, "enableDualPAN");
+        }
+
+        const boardName = Common.getDeviceOrLaunchPadName(false);
+        if(!boardName.match(/CC27/))
+        {
+            validation.logError(
+                "Dual PAN is supported only on CC27xx devices.",
+                inst, "enableDualPAN");
+        }
+
+        if(inst.dualPanRole1DeviantChannelTime > 65535 ||
+           inst.dualPanRole1DeviantChannelTime < 0)
+        {
+            validation.logError(
+                "Deviant-channel time must be in range 0–65535 µs (uint16_t).",
+                inst, "dualPanRole1DeviantChannelTime");
+        }
+
+        if(inst.dualPanRole2DeviantChannelTime > 65535 ||
+           inst.dualPanRole2DeviantChannelTime < 0)
+        {
+            validation.logError(
+                "Deviant-channel time must be in range 0–65535 µs (uint16_t).",
+                inst, "dualPanRole2DeviantChannelTime");
+        }
     }
 
     // Informational messages
@@ -549,6 +636,7 @@ exports = {
         "/ti/dmm/templates/ti_dmm_application_policy.c.xdt": true,
         "/ti/dmm/templates/ti_dmm_application_policy.h.xdt": true,
         "/ti/dmm/templates/ti_dmm_custom_activities.h.xdt": true,
+        "/ti/dmm/templates/ti_dmm_dual_pan_config.h.xdt": true,
 
         "/ti/utils/build/GenLibs.cmd.xdt": {
             modName: "/ti/dmm/dmm",

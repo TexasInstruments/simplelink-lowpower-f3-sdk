@@ -1241,6 +1241,11 @@ void secur_forget_unauth_dev(zb_uint8_t addr_ref);
 zb_uint8_t *secur_nwk_key_by_seq(zb_ushort_t key_seq_number);
 
 /**
+  Get count of active APS keypair entries
+ */
+zb_uint_t zb_secur_aps_keypair_count(void);
+
+/**
   Update/create AIB Key-Pair table - legacy r22 call
 
   Calls zb_secur_update_key_pair_ex() setting defaults:

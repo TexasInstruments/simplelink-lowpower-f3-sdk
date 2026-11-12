@@ -59,7 +59,7 @@ typedef enum
     DMM_BLE_PERIODIC_ADVERTISING = 0x1770,
 } DMMStackActivityBLE;
 
-/* Zigbee Activity */
+/* Zigbee / Generic IEEE MAC Activity (shared enum — both use 802.15.4) */
 typedef enum
 {
     DMM_ZB_LINK_EST = 0x0001,
@@ -69,6 +69,9 @@ typedef enum
     DMM_ZB_RXON = 0x0005,
     DMM_ZB_RX_BEACON = 0x0006,
 } DMMStackActivityZB;
+
+/* ACTIVITY_NUM for the Generic MAC matches Zigbee (same protocol) */
+#define ACTIVITY_NUM_GMAC ACTIVITY_NUM_ZB
 
 
 /* Global Priority Table: BLE connection is lower than Zigbee data */
@@ -100,7 +103,7 @@ StackActivity activityBLE_bleLzigbeeZedH[ACTIVITY_NUM_BLE*PRIORITY_NUM] =
 };
 
 
-StackActivity activityZB_bleLzigbeeZedH[ACTIVITY_NUM_ZB*PRIORITY_NUM] =
+StackActivity activityZB_bleLzigbeeZedH[ACTIVITY_NUM_ZB*PRIORITY_NUM] = /* Zigbee ZED */
 {
     DMM_GLOBAL_PRIORITY(DMM_ZB_DATA, DMM_StackPNormal, 80),
     DMM_GLOBAL_PRIORITY(DMM_ZB_DATA, DMM_StackPHigh, 180),
@@ -127,7 +130,35 @@ StackActivity activityZB_bleLzigbeeZedH[ACTIVITY_NUM_ZB*PRIORITY_NUM] =
     DMM_GLOBAL_PRIORITY(DMM_ZB_RXON, DMM_StackPUrgent, 80),
 };
 
-/* the order of stacks in policy table and global table must be the same */
+/* Generic IEEE MAC uses the same 802.15.4 activities as Zigbee ZED. */
+StackActivity activityGMAC_bleLzigbeeZedH[ACTIVITY_NUM_GMAC*PRIORITY_NUM] =
+{
+    DMM_GLOBAL_PRIORITY(DMM_ZB_DATA, DMM_StackPNormal, 80),
+    DMM_GLOBAL_PRIORITY(DMM_ZB_DATA, DMM_StackPHigh, 180),
+    DMM_GLOBAL_PRIORITY(DMM_ZB_DATA, DMM_StackPUrgent, 240),
+
+    DMM_GLOBAL_PRIORITY(DMM_ZB_LINK_EST, DMM_StackPNormal, 100),
+    DMM_GLOBAL_PRIORITY(DMM_ZB_LINK_EST, DMM_StackPHigh, 195),
+    DMM_GLOBAL_PRIORITY(DMM_ZB_LINK_EST, DMM_StackPUrgent, 230),
+
+    DMM_GLOBAL_PRIORITY(DMM_ZB_TX_BEACON, DMM_StackPNormal, 90),
+    DMM_GLOBAL_PRIORITY(DMM_ZB_TX_BEACON, DMM_StackPHigh, 190),
+    DMM_GLOBAL_PRIORITY(DMM_ZB_TX_BEACON, DMM_StackPUrgent, 240),
+
+    DMM_GLOBAL_PRIORITY(DMM_ZB_RX_BEACON, DMM_StackPNormal, 90),
+    DMM_GLOBAL_PRIORITY(DMM_ZB_RX_BEACON, DMM_StackPHigh, 190),
+    DMM_GLOBAL_PRIORITY(DMM_ZB_RX_BEACON, DMM_StackPUrgent, 240),
+
+    DMM_GLOBAL_PRIORITY(DMM_ZB_SCAN, DMM_StackPNormal, 50),
+    DMM_GLOBAL_PRIORITY(DMM_ZB_SCAN, DMM_StackPHigh, 190),
+    DMM_GLOBAL_PRIORITY(DMM_ZB_SCAN, DMM_StackPUrgent, 215),
+
+    DMM_GLOBAL_PRIORITY(DMM_ZB_RXON, DMM_StackPNormal, 80),
+    DMM_GLOBAL_PRIORITY(DMM_ZB_RXON, DMM_StackPHigh, 80),
+    DMM_GLOBAL_PRIORITY(DMM_ZB_RXON, DMM_StackPUrgent, 80),
+};
+
+/* The order of stacks in the global table must match the policy table. */
 GlobalTable globalPriorityTable_bleZigbeeZed[DMMPOLICY_NUM_STACKS] =
 {
     {
@@ -135,11 +166,16 @@ GlobalTable globalPriorityTable_bleZigbeeZed[DMMPOLICY_NUM_STACKS] =
         .tableSize = (uint8_t)(ACTIVITY_NUM_BLE*PRIORITY_NUM),
         .stackRole = DMMPolicy_StackRole_BlePeripheral,
     },
-
     {
         .globalTableArray =  activityZB_bleLzigbeeZedH,
         .tableSize = (uint8_t)(ACTIVITY_NUM_ZB*PRIORITY_NUM),
         .stackRole = DMMPolicy_StackRole_ZigbeeEndDevice,
+    },
+    {
+        /* Generic IEEE MAC — second 802.15.4 client for Dual PAN */
+        .globalTableArray = activityGMAC_bleLzigbeeZedH,
+        .tableSize = (uint8_t)(ACTIVITY_NUM_GMAC*PRIORITY_NUM),
+        .stackRole = DMMPolicy_StackRole_ZigbeeCoordinator,
     },
 };
 

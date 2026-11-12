@@ -668,6 +668,7 @@ typedef struct zb_cert_hacks_s
   zb_bitfield_t disable_link_power_negotiation:1; /*!< Disable power negotiation */
   zb_bitfield_t disable_rejoin_after_key_switch_fail:1; /*!< Disable rejoin if key switch command was not proceeded */
   zb_bitfield_t disable_aps_sec_for_start_kn_req:1; /*!< Disable rejoin if key switch command was not proceeded */
+  zb_bitfield_t drop_sec_start_key_upd_req:1; /*!< Drop security start key update request */
 } zb_cert_hacks_t;
 
 #define ZB_CERT_HACKS() ZG->cert_hacks
@@ -790,6 +791,11 @@ typedef struct zb_reg_api_s
 
   zb_bool_t is_rejoin_failure;                          /*!< Set a rejoining status for a test, and should be reset from a test */
   zb_bool_t lock_nwk_data_processing;                   /*!< NWK data processing will be locked, ZB_NWK_IN_Q won't be processed, be careful not to conflict with zb_nlme_start_router_request */
+  zb_bool_t duplicate_nwk_comm_req_with_invalid_status; /*!< Duplicates received Network Commissioning Request, prepares and sends Response with invalid MAC status, and postpones processing of the original Request */
+  zb_bool_t enable_delay_nwk_comm_rsp_handling;         /*!< Enables delaying Network Commissioning Response with error status processing while setting PIB attributes */
+  zb_bool_t delay_nwk_comm_rsp_handling;                /*!< Delays processing Network Commissioning Response while setting PIB attributes */
+  zb_bool_t delay_join_failure_conf_handling;           /*!< Delays processing Join Failure Confirm */
+  zb_bool_t ignore_scanlist_join_attempts;              /*!< Ignore scanlist join attempts to simulate the last try immediately */
 } zb_reg_api_t;
 
 #define ZB_REGRESSION_TESTS_API() ZG->reg_api

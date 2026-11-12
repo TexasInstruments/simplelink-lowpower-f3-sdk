@@ -1650,6 +1650,44 @@ do                                         \
    (PUT_DATA48(ptr, val))
 
 /**
+ *  @brief Put 40-bit value to packet.
+ *  @param ptr - pointer to the place to put value to
+ *  @param val - value to put into packet
+ *  @hideinitializer
+ */
+#define ZB_ZCL_PACKET_PUT_DATA40_VAL(ptr, val) \
+    (PUT_DATA40_VAL(ptr, val))
+
+/**
+ *  @brief Put 40-bit value to packet.
+ *  @param ptr - pointer to the place to put value to
+ *  @param val - pointer to the value to put into packet
+ *  @hideinitializer
+ */
+#define ZB_ZCL_PACKET_PUT_DATA40(ptr, val)       \
+    (PUT_DATA40(ptr, val))
+
+
+/**
+ *  @brief Put 56-bit value to packet.
+ *  @param ptr - pointer to the place to put value to
+ *  @param val - value to put into packet
+ *  @hideinitializer
+ */
+#define ZB_ZCL_PACKET_PUT_DATA56_VAL(ptr, val) \
+    (PUT_DATA56_VAL(ptr, val))
+
+/**
+ *  @brief Put 56-bit value to packet.
+ *  @param ptr - pointer to the place to put value to
+ *  @param val - pointer to the value to put into packet
+ *  @hideinitializer
+ */
+#define ZB_ZCL_PACKET_PUT_DATA56(ptr, val)       \
+    (PUT_DATA56(ptr, val))
+
+
+/**
  *  @brief Put 24-bit value to packet.
  *  @param ptr - pointer to the place to put value to
  *  @param val - value to put into packet
