@@ -82,10 +82,11 @@ void button_callback(zb_uint8_t index)
   // Signal a button event just occurred
   SemaphoreP_post(wakeSem);
 
+#ifdef ZB_USE_BUTTONS
 #if defined ZB_COORDINATOR_ROLE || defined ZB_ROUTER_ROLE ||  defined ZB_ED_ROLE || !defined ZB_ZGPD_ROLE
   zb_bool_t state;
   zb_uint8_t button_no;
-
+  
   state = (GPIO_read(index) == 0U);
   if (index == (zb_uint8_t)CONFIG_GPIO_BTN1)
   {
@@ -106,6 +107,7 @@ void button_callback(zb_uint8_t index)
     zb_button_off_cb(button_no);
   }
 #endif //defined ZB_COORDINATOR_ROLE || defined ZB_ROUTER_ROLE ||  defined ZB_ED_ROLE || !defined ZB_ZGPD_ROLE
+#endif //ZB_USE_BUTTONS
 }
 
 static void ti_f3_buttons_enable_irq(void)
@@ -160,7 +162,7 @@ void zb_osif_led_button_init(void)
   }
 }
 
-void zb_osif_led_on(zb_uint8_t led_no)
+void zb_osif_led_on(zb_cb_param_t led_no)
 {
   switch(led_no)
   {
@@ -176,7 +178,7 @@ void zb_osif_led_on(zb_uint8_t led_no)
   }
 }
 
-void zb_osif_led_off(zb_uint8_t led_no)
+void zb_osif_led_off(zb_cb_param_t led_no)
 {
   switch(led_no)
   {
@@ -192,7 +194,7 @@ void zb_osif_led_off(zb_uint8_t led_no)
   }
 }
 
-void zb_osif_led_toggle(zb_uint8_t led_no)
+void zb_osif_led_toggle(zb_cb_param_t led_no)
 {
   switch(led_no)
   {
@@ -208,7 +210,7 @@ void zb_osif_led_toggle(zb_uint8_t led_no)
   }
 }
 
-void zb_osif_button_cb(zb_uint8_t arg)
+void zb_osif_button_cb(zb_cb_param_t arg)
 {
   /* Implemented via interrupts */
   ZVUNUSED(arg);
@@ -308,4 +310,3 @@ void zgpd_button_disable_debounce(void)
   s_btn_debounce = ZB_FALSE;
 }
 #endif //ZB_ZGPD_ROLE
-

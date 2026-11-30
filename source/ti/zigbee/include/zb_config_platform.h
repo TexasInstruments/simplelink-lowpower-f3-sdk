@@ -91,19 +91,23 @@ extern uint8_t zb_mac_default_tx_power;
  */
 #define xZB_MAC_DROP_PKT_WHEN_RX_OFF
 /* May use HW AES */
-#ifndef DeviceFamily_CC27XXX10
+#if defined(DeviceFamily_CC23X0R5)
 #define ZB_HW_ZB_AES128
 #define ZB_HW_ZB_AES128_DEC
 #define ZB_HW_SHA_256
 #define ZB_HW_ECDH_P256_PUBLIC_KEY
 #define ZB_HW_ECDH_P256_SHARED_SECRET
 #define ZB_HW_HMAC_SHA_256
-#endif //DeviceFamily_CC27XXX10
+#endif //DeviceFamily_CC23X0R5
 
-#if defined ZB_USE_SLEEP && defined NCP_MODE && defined ZB_NCP_TRANSPORT_TYPE_SPI
-#define ZB_OSIF_NCP_TRANSPORT_PREPARE_TO_SLEEP() zb_osif_spi_prepare_to_sleep()
-#elif defined ZB_USE_SLEEP && defined NCP_MODE && defined ZB_NCP_TRANSPORT_TYPE_SERIAL
-#define ZB_OSIF_NCP_TRANSPORT_PREPARE_TO_SLEEP() /* no-op for serial transport */
+#if defined ZB_USE_SLEEP && defined NCP_MODE
+  #if defined ZB_NCP_TRANSPORT_TYPE_SPI
+    #define ZB_OSIF_NCP_TRANSPORT_PREPARE_TO_SLEEP() zb_osif_spi_prepare_to_sleep()
+  #elif defined ZB_NCP_TRANSPORT_TYPE_SERIAL
+    #define ZB_OSIF_NCP_TRANSPORT_PREPARE_TO_SLEEP() /* no-op for serial transport */
+  #else
+    #error "ZB_USE_SLEEP with NCP_MODE requires ZB_NCP_TRANSPORT_TYPE_SPI or ZB_NCP_TRANSPORT_TYPE_SERIAL"
+  #endif
 #endif
 
 /* Do not reboot at oom: assert actually does not reboot there */
@@ -129,9 +133,21 @@ extern uint8_t zb_mac_default_tx_power;
 #define ZB_MAC_SYNC_RSSI
 
 
+#ifndef ZB_NCP_SOC_VENDOR
 #define ZB_USE_BUTTONS
 #define ZB_N_LEDS 2U
 #define ZB_N_BUTTONS 2U
+#endif // ZB_NCP_SOC_VENDOR
+
+#ifdef ZB_NCP_NO_ZGP
+#undef ZB_ENABLE_ZGP
+#undef ZB_ENABLE_ZGP_DIRECT
+#undef ZB_ENABLE_ZGP_INFRA
+#undef ZB_ENABLE_ZGP_PROXY
+#undef ZB_ENABLE_ZGP_SINK
+#undef ZB_ENABLE_ZGP_TX_QUEUE
+#undef ZB_USEALIAS
+#endif // ZB_NCP_NO_ZGP
 
 #define ZB_MAC_PENDING_BIT_SOURCE_MATCHING
 #define ZB_MAC_HARDWARE_PB_MATCHING

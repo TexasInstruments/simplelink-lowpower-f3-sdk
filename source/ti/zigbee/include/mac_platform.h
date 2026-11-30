@@ -46,6 +46,7 @@
 #include <stdbool.h>
 
 /* Common forward declarations */
+extern zb_ret_t zb_osif_set_transmit_power(zb_uint8_t channel, zb_int8_t power);
 extern zb_ret_t mac_ti23xx_set_channel(uint8_t page, uint8_t channel_num);
 extern void mac_ti23xx_24_set_tx_power(uint8_t tx_power_dbm);
 extern void mac_ti23xx_trans_rec_pkt(uint8_t *buf);

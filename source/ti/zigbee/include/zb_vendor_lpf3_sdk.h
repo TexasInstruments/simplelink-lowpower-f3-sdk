@@ -53,7 +53,11 @@
 #define ZB_DISTRIBUTED_SECURITY_ON
 
 #define ZB_USE_SLEEP
+
+#ifndef ZB_NCP_SOC_VENDOR
 #define ZB_USE_BUTTONS
+#endif // ZB_NCP_SOC_VENDOR
+
 #define ZB_USEALIAS
 
 #define ZB_SECURITY_INSTALLCODES
@@ -98,7 +102,7 @@
 #define ZB_BDB_ENABLE_FINDING_BINDING
 
 #ifndef ZB_UART_BAUD_RATE
-#define ZB_UART_BAUD_RATE 115200
+#define ZB_UART_BAUD_RATE 921600
 #endif
 
 #define ZB_MAC_DEFAULT_TX_POWER_24_GHZ        0
@@ -112,5 +116,44 @@
 #define ZB_APS_USER_PAYLOAD
 
 #define ZB_ZCL_SUPPORT_CLUSTER_CUSTOM_CLUSTER
+
+/* ZBOSS 5.x compatibility aliases — enum values renamed between ZBOSS 4.x and 5.x.
+ * bdb_preinst_nwk.c (TI ZB_BDB_PREINST_NWK_JOINING feature) uses the old names.
+ * Not for zboss_stable (R22) or zboss_r23 (ZBOSS_REV23_0): both still have these as
+ * real enum values — applying the macro there would cause duplicate enum redefinition errors. */
+#if !defined(ZBOSS_REV22) && !defined(ZBOSS_REV23_0)
+#define ZB_BDB_INITIALIZATION              ZB_BDB_STEP_INITIALIZATION
+#define BDB_COMM_SIGNAL_INIT_SECURE_REJOIN BDB_COMM_SIGNAL_INIT_START
+#endif
+
+#ifdef ZBOSS_REV22
+/* zboss_stable (ZBOSS 4.x) uses zb_uint8_t for callback parameters.
+ * This alias lets all shared source files compile against both stacks
+ * without per-file #ifdef guards across 128+ callback signatures. */
+typedef unsigned char zb_cb_param_t;
+#endif
+
+#ifndef ZBOSS_REV22
+/* R22 behavior mode for Zigbee 3.0 certification (zboss_features / ZBOSS 5.x only).
+ * Set to 1: zboss_use_r22_behavior() called — required for Zigbee 3.0 certification.
+ * Set to 0 or undefined: stack runs in R23.2 native mode.
+ * Can be overridden from compiler flags: -DTI_ZIGBEE_USE_R22_BEHAVIOR=1 */
+#define TI_ZIGBEE_USE_R22_BEHAVIOR           0
+
+/* Disable the BDB 3.1 24-hour TC connectivity check (§7.3).
+ * Set to 1: check disabled — required when network includes sleepy ZEDs.
+ * Set to 0: check enabled — only if ALL devices are always-on (RX_ON_WHEN_IDLE=TRUE).
+ * Can be overridden from compiler flags: -DTI_ZIGBEE_DISABLE_TC_CONNECTIVITY_CHECK=0 */
+#define TI_ZIGBEE_DISABLE_TC_CONNECTIVITY_CHECK  1
+
+/* Enable install code security testing (ZBOSS 5.x BDB 3.1 secure join).
+ * Set to 1: ZB_INSTALL_CODE_REQUIRED + auto-switch to high security after 180s.
+ *   - ZED (on_off_switch) calls zb_secur_ic_str_set() before joining.
+ *   - TC (on_off_light) calls zb_secur_ic_str_add() to register the ZED's IC.
+ *   - Update g_ed_addr in on_off_light.c with the ZED's actual IEEE address.
+ * Set to 0: development mode — any device joins freely (IC not required).
+ * Can be overridden from compiler flags: -DTI_ZIGBEE_ENABLE_INSTALL_CODE=1 */
+#define TI_ZIGBEE_ENABLE_INSTALL_CODE  0
+#endif /* !ZBOSS_REV22 */
 
 #endif /* ZB_VENDOR_LPF3_H */
